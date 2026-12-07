@@ -1,0 +1,42 @@
+---
+import { Image } from "astro:assets";
+import Icon from "./Icon.astro";
+import logo from "../assets/logo.png";
+import { nav, phone, socials } from "../data/site";
+---
+<header class="site-header" data-header>
+  <div class="container site-header__in">
+    <a class="brand" href="#top" aria-label="Кіндервіль, на початок сторінки">
+      <Image src={logo} alt="" width={50} height={52} densities={[1, 2]} loading="eager" class="brand__logo" />
+      <span class="brand__name">Кіндервіль</span>
+    </a>
+
+    <nav class="nav" aria-label="Розділи сторінки" data-rec="R-004">
+      <ul class="nav__list">
+        {nav.map((item) => <li><a class="nav__link" href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="site-header__actions" data-rec="R-001">
+      <a class="header-phone" href={phone.href}>{phone.display}</a>
+      <a class="btn btn--ink header-cta" href={phone.href}>Записатися на пробне</a>
+      <a class="icon-btn header-call" href={phone.href} aria-label={`Подзвонити: ${phone.display}`}><Icon name="phone" size={22} /></a>
+      <details class="menu" data-menu>
+        <summary class="icon-btn menu__toggle" aria-label="Меню">
+          <span class="menu__icon-open"><Icon name="menu" size={24} /></span>
+          <span class="menu__icon-close"><Icon name="close" size={24} /></span>
+        </summary>
+        <div class="menu__panel">
+          <nav aria-label="Меню сторінки">
+            <ul class="menu__list">
+              {nav.map((item) => <li><a class="menu__link" href={item.href}>{item.label}</a></li>)}
+            </ul>
+          </nav>
+          <a class="menu__phone" href={phone.href}>{phone.display}</a>
+          <a class="btn btn--ink btn--block" href={phone.href}><Icon name="phone" size={20} />Подзвонити</a>
+          <a class="menu__social" href={socials[0].href} rel="noopener" target="_blank">Instagram @{socials[0].handle}</a>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>

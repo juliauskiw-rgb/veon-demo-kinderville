@@ -1,0 +1,44 @@
+---
+import { Image } from "astro:assets";
+import FutureLink from "./FutureLink.astro";
+import logo from "../assets/logo.png";
+import { addresses, email, phone, socials } from "../data/site";
+const note = "Розділ у розробці";
+---
+<footer class="site-footer" data-rec="R-008,R-010">
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      <a class="footer-logo" href="#top" aria-label="Кіндервіль, на початок сторінки">
+        <Image src={logo} alt="" width={84} height={87} densities={[1, 2]} />
+      </a>
+      <p class="site-footer__claim">Центр розвитку, садок і табори для дітей від 1 року. Львів.</p>
+    </div>
+    <div>
+      <h2 class="site-footer__title">Зв'язатися</h2>
+      <ul class="plain-list">
+        <li><a class="footer-link footer-link--strong" href={phone.href}>{phone.display}</a></li>
+        <li><a class="footer-link" href={`mailto:${email}`}>{email}</a></li>
+        {addresses.map((a) => <li>{a.full}</li>)}
+      </ul>
+    </div>
+    <div>
+      <h2 class="site-footer__title">Соцмережі</h2>
+      <ul class="plain-list">
+        {socials.map((s) => <li><a class="footer-link" href={s.href} rel="noopener" target="_blank">{s.label}</a></li>)}
+      </ul>
+    </div>
+    <div>
+      <h2 class="site-footer__title">Сторінки</h2>
+      <ul class="plain-list">
+        <li><FutureLink note={note} class="future">Про нас</FutureLink></li>
+        <li><FutureLink note={note} class="future">Ціни</FutureLink></li>
+        <li><FutureLink note={note} class="future">Блог</FutureLink></li>
+        <li><FutureLink note={note} class="future">Вакансії</FutureLink></li>
+        <li><FutureLink note={note} class="future">Політика конфіденційності</FutureLink></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container site-footer__base">
+    <p>© 2026 Кіндервіль, Львів</p>
+  </div>
+</footer>

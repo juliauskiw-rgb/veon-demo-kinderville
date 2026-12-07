@@ -1,0 +1,378 @@
+---
+import { Picture } from "astro:assets";
+import Base from "../layouts/Base.astro";
+import Section from "../components/Section.astro";
+import FutureLink from "../components/FutureLink.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Icon from "../components/Icon.astro";
+import heroImg from "../assets/hero-girl.jpg";
+import sadokImg from "../assets/mini-sadok.jpg";
+import campImg from "../assets/camp.jpg";
+import lifeTeam from "../assets/life-team.jpg";
+import lifeFest from "../assets/life-fest.jpg";
+import lifeHoliday from "../assets/life-holiday.jpg";
+import {
+  addresses, email, mapsUrl, methods, phone, pickAges, programs, SCALE_MIN, socialProjects, socials,
+} from "../data/site";
+
+const title = "Кіндервіль — центр розвитку і садок у Львові";
+const description =
+  "Заняття для дітей від 1 року, підготовка до школи, англійська, міні-садок, садок повного дня і літній табір у Львові. Пробне заняття: +38 (067) 675 45 64";
+const soon = "Розділ у розробці";
+
+const yearsWord = (n: number): string => (n === 1 ? "рік" : n < 5 ? "роки" : "років");
+const ageAria = (a: number): string => (a >= 7 ? "дитині 7 років і старше" : `дитині ${a} ${yearsWord(a)}`);
+// Programme map scale: 1 … 7+ (7+ covers 7–10, the oldest age of any programme).
+const TOP = 7;
+const pos = (n: number): number => ((Math.min(n, TOP) - SCALE_MIN) / (TOP - SCALE_MIN)) * 100;
+const hours = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+const dayPos = (h: number): number => ((h - 8) / 11) * 100;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": ["ChildCare", "Preschool"],
+  name: "Кіндервіль",
+  alternateName: "Kinderville",
+  description: "Дитячий центр розвитку, міні-садок, садок повного дня «Кіндервіль PRO» і літній STEAM-табір у Львові для дітей від 1 року.",
+  telephone: phone.e164,
+  email,
+  areaServed: { "@type": "City", name: "Львів" },
+  address: addresses.map((a) => ({
+    "@type": "PostalAddress",
+    streetAddress: a.street,
+    addressLocality: "Львів",
+    addressCountry: "UA",
+  })),
+  sameAs: socials.map((s) => s.href),
+  knowsAbout: [...methods],
+  makesOffer: programs
+    .filter((p) => p.price)
+    .map((p) => ({
+      "@type": "Offer",
+      name: `${p.name}, ${p.ageLabel}`,
+      price: p.price!.replace(/\D/g, ""),
+      priceCurrency: "UAH",
+    }))
+    .concat([{ "@type": "Offer", name: "Літній STEAM-табір, зміна 10 робочих днів", price: "15000", priceCurrency: "UAH" }]),
+};
+---
+<Base lang="uk" title={title} description={description} seoRec="S-R001,S-R002">
+  <script slot="head" type="application/ld+json" data-rec="S-R003" set:html={JSON.stringify(jsonLd)} />
+  <Header slot="header" />
+
+  <!-- 1. hero -->
+  <Section id="hero" rec="R-001,R-002" class="hero">
+    <div class="container hero__grid">
+      <figure class="hero__strip" aria-hidden="true">
+        <Picture
+          src={heroImg}
+          formats={["avif", "webp"]}
+          widths={[390, 640, 854]}
+          sizes="calc(100vw - 2.5rem)"
+          alt=""
+          loading="eager"
+          class="hero__strip-img"
+        />
+      </figure>
+      <div class="hero__text">
+        <h1 class="hero__title">Центр розвитку і садок у <span class="nw">Львові —</span> від 1 року до школи</h1>
+        <p class="hero__lead">Пробне заняття — за спеціальною ціною: підберемо групу за віком дитини і зручний час.</p>
+        <div class="hero__actions">
+          <a class="btn btn--ink btn--lg" href={phone.href} data-rec="R-001"><Icon name="phone" size={20} /><span class="lbl-short">Подзвонити й записатися</span><span class="lbl-long">Подзвонити й записатися на пробне</span></a>
+          <a class="hero__phone" href={phone.href}>{phone.display}</a>
+        </div>
+      </div>
+      <figure class="hero__photo">
+        <Picture
+          src={heroImg}
+          formats={["avif", "webp"]}
+          widths={[420, 640, 854]}
+          sizes="(min-width: 900px) 420px, calc(100vw - 2.5rem)"
+          alt="Дівчинка у фірмовій помаранчевій футболці Кіндервіля складає фігури на занятті"
+          loading="eager"
+          fetchpriority="high"
+          class="hero__img"
+        />
+      </figure>
+    </div>
+    <div class="ruler-band" data-rec="R-003">
+      <div class="container ruler-band__in">
+        <p class="ruler-band__label" id="ruler-label">Скільки років дитині?</p>
+        <ol class="ruler" aria-labelledby="ruler-label">
+          {pickAges.map((a, i) => (
+            <li class="ruler__item" style={`--i:${i}`}>
+              <a class="ruler__tick" href="#programs" data-age={a} aria-label={`Програми, якщо ${ageAria(a)}`}>
+                <span class="ruler__num">{a >= 7 ? "7+" : a}</span>
+                <span class="ruler__mark" aria-hidden="true"></span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 2. programs -->
+  <Section id="programs" rec="R-003" class="section programs">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-title">Що є для дитини вашого віку</h2>
+        <p class="section-lead">Оберіть вік, і на карті залишаться заняття, які йому відповідають. Ціни показані там, де вони вже опубліковані, решту назвемо телефоном.</p>
+      </div>
+
+      <div class="map" data-map data-grow style="--line:50">
+        <div class="map__axis">
+          <div class="map__axis-cap">
+            <p class="map__axis-label" id="map-age-label">Скільки років дитині?</p>
+            <button type="button" class="map__all" data-pick="all" aria-pressed="true">Показати всі</button>
+          </div>
+          <div class="map__axis-track" role="group" aria-labelledby="map-age-label">
+            {pickAges.map((a) => (
+              <button type="button" class="axis-tick" data-pick={a} aria-pressed="false" style={`--p:${pos(a)}`} aria-label={ageAria(a).replace("дитині ", "")}>{a >= 7 ? "7+" : a}</button>
+            ))}
+          </div>
+        </div>
+        <p class="map__status" aria-live="polite" data-age-status>Оберіть вік на шкалі, і лінія покаже, які заняття підходять.</p>
+        <ul class="map__rows">
+          {programs.map((p, i) => (
+            <li class="prog" data-from={p.from} data-to={p.to} style={`--r:${i}`}>
+              <div class="prog__name">
+                <h3 class="prog__title">{p.name}</h3>
+                <p class="prog__meta">{p.kind}, {p.ageLabel}</p>
+                {p.format && <p class="prog__format">{p.format}</p>}
+              </div>
+              <div class="prog__track" aria-hidden="true">
+                <span class="prog__bar" style={`--a:${pos(p.from)};--b:${pos(p.to)}`}></span>
+                <span class="prog__line-wrap"><span class="prog__line"></span></span>
+              </div>
+              <div class="prog__price">
+                {p.price ? (
+                  <><span class="prog__sum">{p.price}</span><span class="prog__per">{p.priceNote}</span></>
+                ) : null}
+              </div>
+              <div class="prog__more"><FutureLink note={soon} class="future future--small">Детальніше</FutureLink></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="programs__foot">
+        <p>Розклад і вільні місця в групах підкажемо телефоном.</p>
+        <div class="programs__foot-actions">
+          <a class="btn btn--line" href={phone.href}><Icon name="phone" size={20} />Подзвонити й записатися</a>
+          <FutureLink note={soon} class="future">Усі ціни</FutureLink>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 3. trial -->
+  <Section id="trial" rec="R-001" class="section trial">
+    <div class="container trial__grid">
+      <div class="trial__text">
+        <h2 class="section-title">Як прийти на пробне заняття</h2>
+        <p class="trial__p">Зателефонуйте і розкажіть, скільки дитині років та що вас цікавить. Ми підберемо групу за віком і зручний час, а на перше заняття ви прийдете за спеціальною ціною.</p>
+        <p class="trial__p trial__p--quiet">Не хочете дзвонити? Напишіть на <a class="trial__mail" href={`mailto:${email}`}>{email}</a></p>
+      </div>
+      <div class="trial__call">
+        <a class="trial__number" href={phone.href} aria-label={`Подзвонити: ${phone.display}`}>
+          {phone.display}
+        </a>
+        <p class="trial__hint">Розклад підкажемо телефоном</p>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 4. kindergarten -->
+  <Section id="kindergarten" rec="R-005" class="section sadok">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-title">Садок: від першої адаптації до повного дня</h2>
+        <p class="section-lead">Міні-садок допомагає малюкові звикнути до групи, а потім дитина переходить у садок повного дня «Кіндервіль PRO».</p>
+      </div>
+
+      <div class="sadok__grid">
+        <div class="sadok__mini">
+          <h3 class="block-title">Міні-садок</h3>
+          <div class="day" data-grow>
+            <p class="day__caption">Щодня з 9:00 до 13:00</p>
+            <div class="day__track" aria-hidden="true">
+              <span class="day__fill" style={`--a:${dayPos(9)}%;--b:${dayPos(13)}%`}></span>
+              <span class="day__edge" style={`--p:${dayPos(9)}%`}>9:00</span>
+              <span class="day__edge" style={`--p:${dayPos(13)}%`}>13:00</span>
+              {hours.map((h) => <span class="day__tick" style={`--p:${dayPos(h)}%`}>{(h === 8 || h === 19) && <span class="day__h">{`${h}:00`}</span>}</span>)}
+            </div>
+          </div>
+          <dl class="facts">
+            <div><dt>Вік</dt><dd>від 1 року</dd></div>
+            <div><dt>Група</dt><dd>8–12 дітей</dd></div>
+            <div><dt>Щодня</dt><dd>англійська</dd></div>
+            <div><dt>Харчування</dt><dd>триразове</dd></div>
+            <div><dt>Адаптація</dt><dd>1–3 місяці</dd></div>
+          </dl>
+        </div>
+
+        <figure class="sadok__photo">
+          <Picture
+            src={sadokImg}
+            formats={["avif", "webp"]}
+            widths={[480, 720, 960, 1280]}
+            sizes="(min-width: 900px) 560px, calc(100vw - 2.5rem)"
+            alt="Вихователька Кіндервіля грає з малюками в помаранчевих футболках на килимку"
+            loading="lazy"
+            class="photo"
+          />
+        </figure>
+
+        <div class="sadok__pro">
+          <svg class="sadok__arrow" width="48" height="24" viewBox="0 0 48 24" aria-hidden="true" focusable="false"><path d="M2 12h40M34 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div>
+            <h3 class="block-title">Садок повного дня «Кіндервіль PRO»</h3>
+            <p class="sadok__where">Дві адреси у Львові:</p>
+            <ul class="addr-list">
+              {addresses.map((a) => <li>{a.street}</li>)}
+            </ul>
+            <p class="sadok__ask">Вартість і вільні місця підкажемо телефоном.</p>
+            <div class="sadok__actions">
+              <a class="btn btn--line" href={phone.href}><Icon name="phone" size={20} />Запитати про місця</a>
+              <FutureLink note={soon} class="future">Садок повного дня</FutureLink>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 5. seasonal -->
+  <Section id="seasonal" class="section seasonal">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-title">Літо в Кіндервілі: міський STEAM-табір</h2>
+        <p class="section-lead">Шість тематичних змін з червня по серпень, кожна триває 10 робочих днів. Влітку також проходить інтенсив з підготовки до школи.</p>
+      </div>
+
+      <div class="summer">
+        <div class="summer__months" aria-hidden="true"><span>червень</span><span>липень</span><span>серпень</span></div>
+        <ol class="summer__shifts" aria-label="Шість змін табору з червня по серпень, кожна 10 робочих днів">
+          {[1, 2, 3, 4, 5, 6].map((n) => <li class="summer__shift"><span class="summer__n">{n}<span class="summer__w"> зміна</span></span></li>)}
+        </ol>
+      </div>
+
+      <div class="seasonal__grid">
+        <div class="seasonal__info">
+          <dl class="facts facts--wide">
+            <div><dt>Коли</dt><dd>будні, 8:30–18:30</dd></div>
+            <div><dt>Вартість</dt><dd><span class="price-accent">15 000 грн</span> за зміну</dd></div>
+            <div><dt>Вік і місця</dt><dd>уточнюйте телефоном</dd></div>
+          </dl>
+          <div class="seasonal__actions">
+            <a class="btn btn--line" href={phone.href}><Icon name="phone" size={20} />Забронювати місце</a>
+            <FutureLink note={soon} class="future">Табір: усі зміни</FutureLink>
+          </div>
+          <div class="weekend">
+            <h3 class="block-title">Family weekend</h3>
+            <p>Сімейні виїзди на вихідні. Анонси і бронювання — в Instagram табору.</p>
+            <a class="text-link" href={socials[1].href} rel="noopener" target="_blank">Instagram @{socials[1].handle}</a>
+          </div>
+        </div>
+        <figure class="seasonal__photo">
+          <Picture
+            src={campImg}
+            formats={["avif", "webp"]}
+            widths={[480, 720, 960, 1280]}
+            sizes="(min-width: 900px) 600px, calc(100vw - 2.5rem)"
+            alt="Діти з табору Кіндервіля радіють біля автобуса перед екскурсією"
+            loading="lazy"
+            class="photo"
+          />
+        </figure>
+      </div>
+    </div>
+  </Section>
+
+  <!-- 6. approach -->
+  <Section id="approach" rec="R-006" class="section approach">
+    <div class="container">
+      <div class="approach__grid">
+        <div>
+          <h2 class="section-title">Методики, з якими працюють педагоги Кіндервіля</h2>
+          <p class="section-lead">У заняттях раннього розвитку поєднуємо:</p>
+          <ul class="methods">
+            {methods.map((m) => <li>{m}</li>)}
+          </ul>
+        </div>
+        <div class="approach__side">
+          <p class="approach__member">Кіндервіль — член Всеукраїнського об'єднання приватних дитячих закладів України.</p>
+          <h3 class="block-title">Поза заняттями</h3>
+          <ul class="dash-list">
+            {socialProjects.map((s) => <li>{s}</li>)}
+          </ul>
+          <p class="approach__links">
+            Життя центру щодня: <a class="text-link" href={socials[0].href} rel="noopener" target="_blank">Instagram</a> і <a class="text-link" href={socials[3].href} rel="noopener" target="_blank">YouTube</a>
+          </p>
+        </div>
+      </div>
+      <div class="life">
+        <figure class="life__item life__item--a">
+          <Picture src={lifeHoliday} formats={["avif", "webp"]} widths={[320, 627]} sizes="(min-width: 900px) 300px, 50vw" alt="Свято в Кіндервілі: діти й батьки зі святим Миколаєм біля ялинки" loading="lazy" class="photo" />
+          <figcaption class="life__cap">Свято з Миколаєм</figcaption>
+        </figure>
+        <figure class="life__item life__item--b">
+          <Picture src={lifeFest} formats={["avif", "webp"]} widths={[360, 720, 1066]} sizes="(min-width: 900px) 300px, 50vw" alt="Ведуча Кіндервіля з мегафоном на святі для дітей просто неба" loading="lazy" class="photo" />
+          <figcaption class="life__cap">Свято для дітей просто неба</figcaption>
+        </figure>
+        <figure class="life__item life__item--c">
+          <Picture src={lifeTeam} formats={["avif", "webp"]} widths={[360, 720, 1242]} sizes="(min-width: 900px) 300px, 100vw" alt="Команда Кіндервіля у фірмовому одязі разом із гостем" loading="lazy" class="photo" />
+          <figcaption class="life__cap">Команда Кіндервіля</figcaption>
+        </figure>
+              </div>
+    </div>
+  </Section>
+
+  <!-- 7. contacts -->
+  <Section id="contacts" rec="R-005,R-009,S-R003" class="section contacts">
+    <div class="container">
+      <h2 class="section-title">Дві адреси Кіндервіля у Львові</h2>
+      <div class="contacts__grid">
+        <div>
+          <h3 class="block-title">Адреси</h3>
+          <ul class="places">
+            {addresses.map((a) => (
+              <li class="place">
+                <span class="place__street">{a.full}</span>
+                <a class="place__route" href={mapsUrl(a.full)} rel="noopener" target="_blank"><Icon name="route" size={18} />Маршрут у Google Maps</a>
+              </li>
+            ))}
+          </ul>
+          <h3 class="block-title">Години</h3>
+          <dl class="facts facts--wide">
+            <div><dt>Міні-садок</dt><dd>9:00–13:00</dd></div>
+            <div><dt>Табір</dt><dd>будні, 8:30–18:30</dd></div>
+            <div><dt>Заняття центру</dt><dd>графік уточнюйте телефоном</dd></div>
+          </dl>
+        </div>
+        <div class="contacts__reach">
+          <a class="contacts__phone" href={phone.href}>{phone.display}</a>
+          <a class="contacts__mail" href={`mailto:${email}`} data-rec="R-009"><Icon name="mail" size={20} />{email}</a>
+          <a class="btn btn--line" href={phone.href}><Icon name="phone" size={20} />Записатися на пробне</a>
+          <h3 class="block-title">Ми в соцмережах</h3>
+          <ul class="socials">
+            {socials.map((s) => <li><a class="social" href={s.href} rel="noopener" target="_blank"><span class="social__name">{s.label}</span><span class="social__handle">{s.handle}</span></a></li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <Footer slot="footer" />
+
+  <nav class="callbar" aria-label="Швидкі дії" data-callbar data-rec="R-001">
+    <a class="callbar__btn callbar__btn--call" href={phone.href}><Icon name="phone" size={20} />Подзвонити</a>
+    <a class="callbar__btn" href="#programs">Програми</a>
+  </nav>
+</Base>
+
+<script>
+  import "../scripts/home";
+</script>
